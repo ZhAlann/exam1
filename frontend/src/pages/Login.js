@@ -8,10 +8,20 @@ const Login = () => {
     username: "",
     password: "",
   });
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
+  // Validation minimale avant envoi de la requête au backend
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!credentials.username || !credentials.password) {
+      setError("Tous les champs sont obligatoires");
+      return;
+    }
+
+    setError("");
+
     try {
       const response = await axios.post(
         "https://exam1-4xhh.onrender.com/api/auth/login",
@@ -19,22 +29,18 @@ const Login = () => {
       );
       const { token, role, username } = response.data;
 
-      // Stockage du token et rôle dans le localStorage
       localStorage.setItem("token", token);
       localStorage.setItem("username", username);
       localStorage.setItem("role", role);
 
-      navigate("/"); // Redirige vers la page d'accueil après la connexion
+      navigate("/");
     } catch (error) {
-      // Gestion des erreurs
       if (error.response) {
-        // Erreur renvoyée par le serveur
         const { message } = error.response.data;
-        alert(message); // Affiche un message à l'utilisateur (vous pouvez remplacer par un toast)
+        setError(message || "Identifiants invalides");
       } else {
-        // Erreur réseau ou autre
         console.error("Erreur réseau ou serveur", error);
-        alert("Une erreur est survenue. Veuillez réessayer.");
+        setError("Une erreur est survenue. Veuillez réessayer.");
       }
     }
   };
@@ -46,6 +52,9 @@ const Login = () => {
         className="bg-white p-6 rounded shadow-md w-80"
       >
         <h2 className="text-2xl font-bold mb-4 text-center">Connexion</h2>
+
+        {error && <p className="text-red-500 mb-4">{error}</p>}
+
         <input
           type="text"
           placeholder="Nom d'utilisateur"
