@@ -1,0 +1,33 @@
+name: CI Docker
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build backend
+        run: docker build -t backend ./backend
+
+      - name: Build frontend
+        run: docker build -t frontend ./frontend
+
+      - name: Build gateway
+        run: docker build -t gateway ./gateway
+
+      - name: Build auth-service
+        run: docker build -t auth-service ./microservices/auth-gateway
+
+      - name: Build notifications
+        run: docker build -t notifications ./microservices/notifications
+
+      - name: Build stock-management
+        run: docker build -t stock-management ./microservices/stock-management
